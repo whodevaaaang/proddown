@@ -2,6 +2,7 @@
 import json
 import os
 import re
+import time
 
 import requests
 
@@ -140,18 +141,29 @@ def _call_gemini(prompt: str, model: str) -> str:
         if m in tried:
             continue
         tried.append(m)
-        r = requests.post(
-            f"{GEMINI}/models/{m}:generateContent",
-            params={"key": os.environ["GEMINI_API_KEY"]},
-            json={"contents": [{"parts": [{"text": prompt}]}],
-                  "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}},
-            timeout=240,
-        )
-        if r.status_code in (404, 403, 429) or (r.status_code == 400 and "not found" in r.text.lower()):
-            print(f"  model {m} unavailable ({r.status_code}), trying another")
+        r = None
+        for attempt in range(3):                       # overloaded (503/500) or rate-limited → wait, retry
+            try:
+                r = requests.post(
+                    f"{GEMINI}/models/{m}:generateContent",
+                    params={"key": os.environ["GEMINI_API_KEY"]},
+                    json={"contents": [{"parts": [{"text": prompt}]}],
+                          "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}},
+                    timeout=240,
+                )
+            except requests.RequestException as e:
+                print(f"  model {m}: network error {e.__class__.__name__}, retrying")
+                time.sleep(5 * (attempt + 1))
+                continue
+            if r.status_code in (500, 502, 503, 504) or (r.status_code == 429 and attempt == 0):
+                print(f"  model {m} busy ({r.status_code}), retrying in {10 * (attempt + 1)}s")
+                time.sleep(10 * (attempt + 1))
+                continue
+            break
+        if r is None or r.status_code >= 400:
+            print(f"  model {m} unavailable ({r.status_code if r is not None else 'network'}), trying another")
             last = r
             continue
-        r.raise_for_status()
         if _working_model != m:
             print(f"  using Gemini model: {m}")
         _working_model = m
