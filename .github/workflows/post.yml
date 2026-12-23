@@ -39,8 +39,12 @@ concurrency:
   group: prod-down
   cancel-in-progress: false
 
+env:
+  PYTHONUNBUFFERED: "1"      # stream logs live
+
 jobs:
-  post:
+  # ── 1. research, write, voice, render ───────────────────────
+  build:
     # Only YOU can trigger posts. Issues and comments from anyone else are ignored.
     if: >-
       github.event_name == 'schedule' ||
@@ -54,24 +58,20 @@ jobs:
         github.event.comment.user.login == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 75
-    environment:
-      name: github-pages
+    outputs:
+      post_dir: ${{ steps.build.outputs.post_dir }}
+      folder: ${{ steps.build.outputs.folder }}
+      publish: ${{ steps.build.outputs.publish }}
+      issue: ${{ steps.build.outputs.issue }}
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      IG_USER_ID: ${{ secrets.IG_USER_ID }}
-      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
-      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
-      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
       POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-      GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v25.0' }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       INPUT_PILLAR: ${{ inputs.pillar }}
       INPUT_FORMAT: ${{ inputs.format }}
       INPUT_PUBLISH: ${{ inputs.publish }}
-
     steps:
       - uses: actions/checkout@v4
 
@@ -81,7 +81,7 @@ jobs:
           curl -s -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" \
-            -d '{"body":"🛠️ Got it. Researching, writing and rendering now. I will reply here in a few minutes."}' > /dev/null
+            -d '{"body":"🛠️ Got it. Researching, writing and rendering now (about 15 minutes). I will reply here when it is done."}' > /dev/null
 
       - uses: actions/setup-python@v5
         with:
@@ -110,7 +110,7 @@ jobs:
           name: ${{ steps.build.outputs.folder }}
           path: ${{ steps.build.outputs.post_dir }}
 
-      # Host the media on GitHub Pages so Instagram can download it
+      # Media is hosted on GitHub Pages so Instagram can download it
       # (raw.githubusercontent.com serves .mp4 with the wrong content type).
       - name: Prepare site
         run: |
@@ -121,46 +121,102 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - name: Deploy media to Pages
-        id: deploy
-        uses: actions/deploy-pages@v4
 
-      - name: Wait until the media is live
-        run: |
-          BASE="${{ steps.deploy.outputs.page_url }}${{ steps.build.outputs.folder }}"
-          FILE=$(ls "${{ steps.build.outputs.post_dir }}" | grep -E '^(reel\.mp4|01\.jpg)$' | head -1)
-          for i in $(seq 1 30); do
-            if curl -sfI "$BASE/$FILE" > /dev/null; then echo "Live: $BASE/$FILE"; exit 0; fi
-            sleep 10
-          done
-          echo "Media never became reachable"; exit 1
-
-      - name: Publish to Instagram + YouTube
-        if: steps.build.outputs.publish == 'true'
-        run: |
-          python main.py publish "${{ steps.build.outputs.post_dir }}" \
-            --base-url "${{ steps.deploy.outputs.page_url }}${{ steps.build.outputs.folder }}"
-
-      - name: Reply on the idea issue
-        if: always() && steps.build.outputs.issue != ''
-        run: |
-          python main.py ci-report "${{ steps.build.outputs.post_dir }}" \
-            --base-url "${{ steps.deploy.outputs.page_url }}${{ steps.build.outputs.folder }}" \
-            --issue "${{ steps.build.outputs.issue }}" ${{ job.status != 'success' && '--failed' || '' }}
-
-      - name: Report a failed idea build
-        if: failure() && github.event_name == 'issues' && steps.build.outputs.issue == ''
-        run: |
-          curl -s -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" \
-            -d '{"body":"❌ I could not build this idea. Open the Actions run log for details. Try adding a source link."}' > /dev/null
-
-      - name: Save history
-        if: always() && steps.build.outcome == 'success'
+      - name: Save post record
         run: |
           git config user.name  "prod-down-bot"
           git config user.email "prod-down-bot@users.noreply.github.com"
           git add data posts
           git commit -m "Post: ${{ steps.build.outputs.folder }}" || exit 0
+          git pull --rebase -q && git push
+
+      - name: Report a failed idea build
+        if: failure() && (github.event_name == 'issues' || github.event_name == 'issue_comment')
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" \
+            -d '{"body":"❌ I could not build this. Open the Actions run log for details, or try adding a source link."}' > /dev/null
+
+  # ── 2. host on Pages, publish to Instagram + YouTube, report ──
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v25.0' }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      POST_DIR: ${{ needs.build.outputs.post_dir }}
+      FOLDER: ${{ needs.build.outputs.folder }}
+    steps:
+      - name: Deploy media to Pages
+        id: deploy1
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Retry deploy
+        if: steps.deploy1.outcome == 'failure'
+        run: sleep 30
+      - name: Deploy media to Pages (retry)
+        id: deploy2
+        if: steps.deploy1.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+      - name: Media URL
+        id: url
+        run: |
+          URL="${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}"
+          echo "base=${URL}${FOLDER}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Get the rendered media
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.folder }}
+          path: ${{ needs.build.outputs.post_dir }}
+
+      - name: Wait until the media is live
+        run: |
+          FILE=$(ls "$POST_DIR" | grep -E '^(reel\.mp4|01\.jpg)$' | head -1)
+          for i in $(seq 1 30); do
+            if curl -sfI "${{ steps.url.outputs.base }}/$FILE" > /dev/null; then echo "Live: ${{ steps.url.outputs.base }}/$FILE"; exit 0; fi
+            sleep 10
+          done
+          echo "Media never became reachable"; exit 1
+
+      - name: Publish to Instagram + YouTube
+        if: needs.build.outputs.publish == 'true'
+        run: python main.py publish "$POST_DIR" --base-url "${{ steps.url.outputs.base }}"
+
+      - name: Reply on the idea issue
+        if: always() && needs.build.outputs.issue != ''
+        run: |
+          python main.py ci-report "$POST_DIR" --base-url "${{ steps.url.outputs.base }}" \
+            --issue "${{ needs.build.outputs.issue }}" ${{ job.status != 'success' && '--failed' || '' }}
+
+      - name: Save results
+        if: always()
+        run: |
+          git config user.name  "prod-down-bot"
+          git config user.email "prod-down-bot@users.noreply.github.com"
+          git add data
+          git commit -m "Published: $FOLDER" || exit 0
           git pull --rebase -q && git push
