@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "date": "2026-12-23",
+    "pillar": "outage",
+    "source_id": "outage:https://github.blog/2021-12-01-github-availability-report-november-2021/",
+    "topic": "GitHub MySQL schema migration outage 2021",
+    "formats": [
+      "reel"
+    ],
+    "folder": "posts/2026-12-23-outage-github-mysql-schema-migration-outage-2021",
+    "issue": "",
+    "published": false,
+    "results": {}
+  }
+]

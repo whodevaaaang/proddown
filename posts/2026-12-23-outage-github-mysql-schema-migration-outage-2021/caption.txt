@@ -1,0 +1,9 @@
+Schema migrations on large databases are always scary, but the final table rename step is usually considered safe. On November 27, 2021, GitHub discovered a novel failure mode when a MySQL table rename triggered a semaphore deadlock across read replicas.
+
+The crashing replicas cascaded their query load onto remaining healthy nodes, trapping the database tier in a continuous crash-recovery loop. Engineers chose data integrity over raw uptime, taking crashing replicas off production traffic until the table rename completed safely.
+
+To safeguard against future deadlocks, GitHub paused schema migrations to accelerate functional database partitioning—allowing migrations to canary test on single shards. How does your team handle database migrations under high traffic? Let us know in the comments!
+
+Source: https://github.blog/2021-12-01-github-availability-report-november-2021/
+
+#systemdesign #devops #backendengineering #database #mysql #github #outage #softwareengineering #sre #techoutage #postmortem #infrastructure

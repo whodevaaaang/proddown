@@ -1,0 +1,12 @@
+TITLE:
+How a Table Rename Crashed GitHub for 3 Hours #Shorts
+
+DESCRIPTION:
+A routine MySQL schema migration rename step triggered a deadlock cascade across GitHub's database replicas. Here is how it broke and what engineers learned.
+
+Source: https://github.blog/2021-12-01-github-availability-report-november-2021/
+
+#systemdesign #devops #backendengineering #database #mysql #github #outage #softwareengineering #Shorts
+
+TAGS:
+github, outage, mysql, database, system design, devops, sre, backend

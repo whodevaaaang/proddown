@@ -1,0 +1,157 @@
+{
+  "usable": true,
+  "topic": "GitHub MySQL schema migration outage 2021",
+  "hook": "A routine **table rename** crashed GitHub for 3 hours",
+  "subhook": "How a final migration step triggered a fatal MySQL deadlock cascade.",
+  "slides": [
+    {
+      "heading": "The Production Outage",
+      "body": "On November 27, 2021, GitHub suffered an outage lasting **2 hours and 50 minutes**. Core services including GitHub Actions, API Requests, Codespaces, Issues, and Pull Requests experienced severe availability degradation across the board.",
+      "code": ""
+    },
+    {
+      "heading": "The Routine Rename",
+      "body": "Engineers were wrapping up a **schema migration** on a massive MySQL table. Migrations at GitHub take weeks, but the final step is simple: execute a **table rename** to put the updated table in place.",
+      "code": ""
+    },
+    {
+      "heading": "The Deadlock Cascade",
+      "body": "During the rename step, a large portion of **MySQL read replicas** hit an unexpected **semaphore deadlock**. They entered crash-recovery state, instantly dumping all their read traffic onto surviving healthy replicas.",
+      "code": ""
+    },
+    {
+      "heading": "The Crash-Recovery Loop",
+      "body": "Engineers promoted internal backup replicas, but it wasn't enough. Production read replicas temporarily recovered only to **crash again** under the massive load, creating a destructive crash-recovery loop.",
+      "code": ""
+    },
+    {
+      "heading": "Integrity Over Availability",
+      "body": "To prevent data corruption, engineers prioritized **data integrity**. They proactively pulled broken replicas out of production traffic until they finished processing the table rename, then safely restored them.",
+      "code": ""
+    },
+    {
+      "heading": "The Senior Takeaway",
+      "body": "GitHub paused migrations to focus on **functional partitioning**. Running migrations in canary mode on a single shard limits blast radius. Always over-provision clusters to handle sudden node failures.",
+      "code": ""
+    }
+  ],
+  "cta": "Follow Prod Down for real engineering postmortems and system design breakdowns.",
+  "caption": "Schema migrations on large databases are always scary, but the final table rename step is usually considered safe. On November 27, 2021, GitHub discovered a novel failure mode when a MySQL table rename triggered a semaphore deadlock across read replicas.\n\nThe crashing replicas cascaded their query load onto remaining healthy nodes, trapping the database tier in a continuous crash-recovery loop. Engineers chose data integrity over raw uptime, taking crashing replicas off production traffic until the table rename completed safely.\n\nTo safeguard against future deadlocks, GitHub paused schema migrations to accelerate functional database partitioning—allowing migrations to canary test on single shards. How does your team handle database migrations under high traffic? Let us know in the comments!",
+  "hashtags": [
+    "#systemdesign",
+    "#devops",
+    "#backendengineering",
+    "#database",
+    "#mysql",
+    "#github",
+    "#outage",
+    "#softwareengineering",
+    "#sre",
+    "#techoutage",
+    "#postmortem",
+    "#infrastructure"
+  ],
+  "yt_title": "How a Table Rename Crashed GitHub for 3 Hours",
+  "yt_description": "A routine MySQL schema migration rename step triggered a deadlock cascade across GitHub's database replicas. Here is how it broke and what engineers learned.",
+  "yt_tags": [
+    "github",
+    "outage",
+    "mysql",
+    "database",
+    "system design",
+    "devops",
+    "sre",
+    "backend"
+  ],
+  "reel_script": {
+    "scenes": [
+      {
+        "type": "hook",
+        "narration": "A routine database table rename crashed GitHub services for nearly 3 hours.",
+        "headline": "How a **table rename** crashed GitHub",
+        "visual": "Dark sleek 3D server rack room with flashing red warning lights"
+      },
+      {
+        "type": "shot",
+        "narration": "Engineers were finishing a schema migration on a massive MySQL table that had taken weeks.",
+        "set": "desk",
+        "action": "type",
+        "event": "none",
+        "camera": "push",
+        "kicker": "SCHEMA MIGRATION",
+        "headline": "Executing final table rename",
+        "screen_title": "MySQL Migration Terminal",
+        "screen_lines": [
+          "ALTER TABLE schema_update...",
+          "RENAME TABLE target_table...",
+          "Status: Executing final step..."
+        ]
+      },
+      {
+        "type": "flow",
+        "narration": "The final step was simple, but executing the table rename triggered a novel semaphore deadlock on read replicas.",
+        "nodes": [
+          "Primary Node",
+          "Read Replicas",
+          "Core GitHub Services"
+        ],
+        "fail": 1,
+        "note": "Semaphore deadlock crash"
+      },
+      {
+        "type": "shot",
+        "narration": "Deadlocked replicas crashed into recovery, dumping their entire query load onto healthy replicas and knocking them down too.",
+        "set": "controlroom",
+        "action": "shocked",
+        "event": "screens_down",
+        "camera": "handheld",
+        "kicker": "CASCADING FAILURE",
+        "headline": "Read capacity vanishes",
+        "screen_title": "",
+        "screen_lines": []
+      },
+      {
+        "type": "stat",
+        "narration": "This cascading failure degraded GitHub Actions, API requests, and pull requests for 2 hours and 50 minutes.",
+        "value": "2.8",
+        "prefix": "",
+        "suffix": "HRS",
+        "label": "Total outage duration"
+      },
+      {
+        "type": "compare",
+        "narration": "Replicas temporarily recovered, but production traffic immediately pushed them back into a continuous crash recovery loop.",
+        "a_title": "EXPECTED…",
+        "a_text": "Replicas rejoin production path",
+        "b_title": "CRASH LOOP",
+        "b_text": "Traffic triggers repeated crashes"
+      },
+      {
+        "type": "shot",
+        "narration": "Engineers prioritized data integrity over availability, removing traffic from broken replicas until renames completed successfully.",
+        "set": "datacenter",
+        "action": "stand",
+        "event": "recover",
+        "camera": "orbit",
+        "kicker": "MITIGATION",
+        "headline": "Prioritizing data integrity",
+        "screen_title": "",
+        "screen_lines": []
+      },
+      {
+        "type": "lesson",
+        "narration": "Partition database clusters into shards so canary migrations only affect a tiny failure domain.",
+        "text": "Partition database shards to limit **blast radius**",
+        "visual": "Abstract 3D glowing database nodes dividing cleanly into isolated shards"
+      }
+    ]
+  },
+  "pillar": "outage",
+  "source_id": "outage:https://github.blog/2021-12-01-github-availability-report-november-2021/",
+  "source_url": "https://github.blog/2021-12-01-github-availability-report-november-2021/",
+  "source_title": "GitHub outage",
+  "grounded": true,
+  "formats": [
+    "reel"
+  ]
+}
