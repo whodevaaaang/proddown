@@ -1,0 +1,166 @@
+name: Prod Down
+
+on:
+  # Automatic posts from the 4 series
+  schedule:
+    - cron: "43 3 * * *"    # 09:13 IST
+    - cron: "37 13 * * *"   # 19:07 IST
+  # Run by hand from the Actions tab
+  workflow_dispatch:
+    inputs:
+      pillar:
+        description: "Series"
+        type: choice
+        options: [auto, outage, india, cve, bug]
+        default: auto
+      format:
+        description: "Format"
+        type: choice
+        options: [auto, reel, carousel, both]
+        default: auto
+      publish:
+        description: "Publish? (untick to preview only)"
+        type: boolean
+        default: true
+  # Your idea inbox: open an issue with the "Post idea" form
+  issues:
+    types: [opened]
+  # Comment "/publish" on a previewed idea
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  issues: write
+
+concurrency:
+  group: prod-down
+  cancel-in-progress: false
+
+jobs:
+  post:
+    # Only YOU can trigger posts. Issues and comments from anyone else are ignored.
+    if: >-
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issues' &&
+        contains(github.event.issue.labels.*.name, 'idea') &&
+        github.event.issue.user.login == github.repository_owner) ||
+      (github.event_name == 'issue_comment' &&
+        startsWith(github.event.comment.body, '/publish') &&
+        contains(github.event.issue.labels.*.name, 'idea') &&
+        github.event.comment.user.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    environment:
+      name: github-pages
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      GRAPH_API_VERSION: ${{ vars.GRAPH_API_VERSION || 'v25.0' }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      INPUT_PILLAR: ${{ inputs.pillar }}
+      INPUT_FORMAT: ${{ inputs.format }}
+      INPUT_PUBLISH: ${{ inputs.publish }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Acknowledge idea
+        if: github.event_name == 'issues'
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" \
+            -d '{"body":"🛠️ Got it. Researching, writing and rendering now. I will reply here in a few minutes."}' > /dev/null
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Cache voice model
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: kokoro-v1.0
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Research, write and render
+        id: build
+        run: python main.py ci-build
+
+      - name: Keep a downloadable copy
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.build.outputs.folder }}
+          path: ${{ steps.build.outputs.post_dir }}
+
+      # Host the media on GitHub Pages so Instagram can download it
+      # (raw.githubusercontent.com serves .mp4 with the wrong content type).
+      - name: Prepare site
+        run: |
+          mkdir -p _site
+          cp -r "${{ steps.build.outputs.post_dir }}" "_site/${{ steps.build.outputs.folder }}"
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy media to Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Wait until the media is live
+        run: |
+          BASE="${{ steps.deploy.outputs.page_url }}${{ steps.build.outputs.folder }}"
+          FILE=$(ls "${{ steps.build.outputs.post_dir }}" | grep -E '^(reel\.mp4|01\.jpg)$' | head -1)
+          for i in $(seq 1 30); do
+            if curl -sfI "$BASE/$FILE" > /dev/null; then echo "Live: $BASE/$FILE"; exit 0; fi
+            sleep 10
+          done
+          echo "Media never became reachable"; exit 1
+
+      - name: Publish to Instagram + YouTube
+        if: steps.build.outputs.publish == 'true'
+        run: |
+          python main.py publish "${{ steps.build.outputs.post_dir }}" \
+            --base-url "${{ steps.deploy.outputs.page_url }}${{ steps.build.outputs.folder }}"
+
+      - name: Reply on the idea issue
+        if: always() && steps.build.outputs.issue != ''
+        run: |
+          python main.py ci-report "${{ steps.build.outputs.post_dir }}" \
+            --base-url "${{ steps.deploy.outputs.page_url }}${{ steps.build.outputs.folder }}" \
+            --issue "${{ steps.build.outputs.issue }}" ${{ job.status != 'success' && '--failed' || '' }}
+
+      - name: Report a failed idea build
+        if: failure() && github.event_name == 'issues' && steps.build.outputs.issue == ''
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments" \
+            -d '{"body":"❌ I could not build this idea. Open the Actions run log for details. Try adding a source link."}' > /dev/null
+
+      - name: Save history
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          git config user.name  "prod-down-bot"
+          git config user.email "prod-down-bot@users.noreply.github.com"
+          git add data posts
+          git commit -m "Post: ${{ steps.build.outputs.folder }}" || exit 0
+          git pull --rebase -q && git push

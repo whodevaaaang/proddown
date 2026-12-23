@@ -1,0 +1,169 @@
+# ═══════════════════════════════════════════════════════════
+#  PROD DOWN: tech stories from real sources
+# ═══════════════════════════════════════════════════════════
+handle: "@proddown"              # ← your Instagram handle (shown on slides)
+page_name: "Prod Down"
+
+audience: "Indian engineering students and young developers"
+tone: "story-first, punchy, precise, like a senior engineer telling you what really happened"
+language: "simple English that Indian students read easily (a light Hinglish phrase is fine, max one per post)"
+
+# ── Series (the 4 automated pillars + your own ideas) ──────
+pillars:
+  outage:
+    mood: "red emergency lighting, alarm glow, tense atmosphere"
+    label: "OUTAGE AUTOPSY"
+    accent: "#FF5C5C"
+    accent2: "#FF9F43"
+    style: >
+      Tell the story of a real production outage like a thriller. Slides: the moment it broke
+      (impact: who/what/how long), what engineers saw first, the actual root cause with the
+      exact technical detail (command, config, code path), how they fixed it, and the lesson
+      every engineer should take. Name the company.
+  india:
+    mood: "warm saffron and teal tones, vibrant Indian city energy"
+    label: "HOW INDIA RUNS"
+    accent: "#FF9933"
+    accent2: "#36D399"
+    style: >
+      Explain how an Indian tech company solved a hard engineering problem at Indian scale.
+      Slides: the problem and the scale (numbers from the source only), why the obvious approach
+      fails, their actual architecture/solution, the key trick, results, and the takeaway.
+      If the article is not about an interesting engineering problem (e.g. hiring, culture,
+      events, product marketing), set "usable": false.
+  cve:
+    mood: "yellow warning glow, dark hacker atmosphere, digital shadows"
+    label: "CVE IN 60 SECONDS"
+    accent: "#FFD23F"
+    accent2: "#FF5C5C"
+    style: >
+      Explain a real, actively exploited vulnerability for students. Slides: what product is
+      affected and who uses it, what the bug lets an attacker do (high level, impact-focused),
+      the weakness type explained with an analogy, why it's urgent (exploited in the wild,
+      ransomware use, CVSS), and exactly what defenders should do. NEVER include exploit steps,
+      payloads, or attack instructions.
+  bug:
+    mood: "purple and blue tones, retro-futuristic documentary mood"
+    label: "BUGS THAT COST CRORES"
+    accent: "#B48CFF"
+    accent2: "#5AB8FF"
+    style: >
+      Tell the story of a famous software bug as a short drama. Slides: the setting, the tiny
+      mistake (explain the technical cause precisely, e.g. overflow, unit mismatch, race
+      condition), the moment it went wrong, the cost (money/lives/time, from the source; convert
+      big USD figures to an approximate ₹ crore figure in brackets), and the engineering lesson.
+  idea:
+    mood: "green and cyan tones, clean futuristic mood"
+    label: "DEEP DIVE"
+    accent: "#7CF29A"
+    accent2: "#5AB8FF"
+    style: >
+      Build the post around the creator's idea/angle, using the source material for facts.
+      Make it specific and surprising, not a textbook summary.
+
+# Scheduled runs cycle through these pillars in order.
+rotation: ["outage", "india", "cve", "bug"]
+
+# Scheduled runs: formats cycle through this list (each item: reel, carousel or both).
+# A reel is an AI video (voiceover + AI visuals + captions) and goes to Instagram Reels AND
+# YouTube Shorts. A carousel is a set of designed slides for the Instagram feed.
+formats: ["reel"]
+
+# ── Where each pillar gets its facts ───────────────────────
+sources:
+  outage_list_url: "https://raw.githubusercontent.com/danluu/post-mortems/master/README.md"
+  cve_feed: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+  # Engineering blogs. Feeds that fail are skipped and logged, so add or remove freely.
+  india_feeds:
+    - { company: "Swiggy",      url: "https://bytes.swiggy.com/feed" }
+    - { company: "Disney+ Hotstar", url: "https://blog.hotstar.com/feed" }
+    - { company: "Flipkart",    url: "https://blog.flipkart.tech/feed" }
+    - { company: "Razorpay",    url: "https://engineering.razorpay.com/feed" }
+    - { company: "Meesho",      url: "https://medium.com/feed/meesho-tech" }
+    - { company: "Zerodha",     url: "https://zerodha.tech/blog/index.xml" }
+    - { company: "PhonePe",     url: "https://tech.phonepe.com/feed/" }
+    - { company: "Groww",       url: "https://medium.com/feed/groww-engineering" }
+    - { company: "CRED",        url: "https://engineering.cred.club/feed" }
+    - { company: "Myntra",      url: "https://medium.com/feed/myntra-engineering" }
+  bug_topics:
+    - { wiki: "Knight Capital Group", focus: "the August 2012 trading software incident" }
+    - { wiki: "Ariane flight V88", focus: "the 64-bit to 16-bit conversion overflow" }
+    - { wiki: "Mars Climate Orbiter", focus: "the metric vs imperial units mismatch" }
+    - { wiki: "Therac-25" }
+    - { wiki: "Pentium FDIV bug" }
+    - { wiki: "Northeast blackout of 2003", focus: "the software race condition in the alarm system" }
+    - { wiki: "Year 2000 problem" }
+    - { wiki: "Year 2038 problem" }
+    - { wiki: "Heartbleed" }
+    - { wiki: "Log4Shell" }
+    - { wiki: "Morris worm" }
+    - { wiki: "Mariner 1" }
+    - { wiki: "Cloudbleed" }
+    - { wiki: "Vancouver Stock Exchange", focus: "the index rounding/truncation error of 1982-83" }
+    - { wiki: "2024 CrowdStrike-related IT outages" }
+    - { wiki: "Boeing 737 MAX groundings", focus: "the MCAS software design and single-sensor input" }
+    - { wiki: "Meltdown (security vulnerability)" }
+    - { wiki: "MIM-104 Patriot", focus: "the 1991 Dhahran clock drift / floating point timing error" }
+
+# ── Post format ────────────────────────────────────────────
+slides_min: 5
+slides_max: 7
+hashtag_count: 12
+mark_as_ai_generated: true
+
+# ── Where to post ──────────────────────────────────────────
+instagram:
+  enabled: true
+youtube:
+  enabled: true
+  # "manual": the bot prepares the Short (video + title + description) and you upload it
+  #           in YouTube Studio. Use this until Google approves your API audit; before
+  #           that, API uploads are locked to private with no appeal.
+  # "auto":   the bot uploads it itself. Switch to this after the audit is approved.
+  mode: "manual"
+  privacy: "public"
+  category_id: "28"        # Science & Technology
+  synthetic_media: true    # disclose AI-generated visuals/voice to YouTube
+
+# ── Design (pillar colours override the accents) ───────────
+theme:
+  background: "#0B0F1A"
+  surface: "#141B2D"
+  text: "#E8ECF4"
+  muted: "#8A94A8"
+  accent: "#7CF29A"
+  accent2: "#5AB8FF"
+
+# ── LLM ────────────────────────────────────────────────────
+llm:
+  provider: "gemini"             # "gemini" (free tier) or "anthropic"
+  gemini_model: "gemini-2.5-flash"
+  anthropic_model: "claude-haiku-5-5"
+
+# ── AI reels ───────────────────────────────────────────────
+voice:
+  # "kokoro": free natural neural voice, runs offline (default)
+  # "elevenlabs": most human, paid (ELEVENLABS_API_KEY)
+  # "edge": free Microsoft voices · "gemini": Gemini TTS
+  provider: "kokoro"
+  kokoro_voice: "bm_george"          # British male. Others: am_michael, am_fenrir, am_adam, bm_lewis
+  kokoro_lang: "en-gb"               # use "en-us" for am_* voices
+  speed: 1.08
+  edge_voice: "en-US-AndrewMultilingualNeural"
+  elevenlabs_voice_id: "pNInz6obpgDQGcFmaJgB"
+  gemini_voice: "Charon"
+
+visuals:
+  # Tried in order; if all fail, a procedural background is used so the post still goes out.
+  providers: ["pollinations", "gemini"]
+  pollinations_model: "flux"
+  gemini_model: "gemini-2.5-flash-image"
+  style: >
+    cinematic film still, dramatic volumetric lighting, shallow depth of field, ultra detailed,
+    dark moody background, vertical 9:16 composition, no text, no letters, no logos,
+    no watermark, no real people
+
+# Music: put tracks you made (mp3/wav/m4a) in assets/music/. They duck under the voice.
+reel:
+  music_volume: 0.22
+outro_line: "Real engineering stories, every day."

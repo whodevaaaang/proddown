@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+posts/_preview/
+# media is hosted on GitHub Pages per run, not stored in git
+posts/**/*.jpg
+posts/**/*.mp4
+client_secret*.json
+posts/**/*.mp3
+posts/**/*.wav
+posts/**/_work/
+models/

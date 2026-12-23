@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Poppins"; font-weight: 700; src: url("{{ font_dir }}/Poppins-Bold.ttf"); }
+  @font-face { font-family: "Inter"; font-weight: 400; src: url("{{ font_dir }}/Inter-Regular.otf"); }
+  @font-face { font-family: "Inter"; font-weight: 600; src: url("{{ font_dir }}/Inter-SemiBold.otf"); }
+  @font-face { font-family: "Mono"; src: url("{{ font_dir }}/DejaVuSansMono.ttf"); }
+
+  :root {
+    --bg: {{ t.background }}; --surface: {{ t.surface }}; --text: {{ t.text }};
+    --muted: {{ t.muted }}; --accent: {{ t.accent }}; --accent2: {{ t.accent2 }};
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: {{ height }}px; }
+  body {
+    background: var(--bg); color: var(--text); font-family: "Inter", sans-serif;
+    position: relative; overflow: hidden;
+  }
+  /* soft glow + grid for depth */
+  .glow { position: absolute; width: 900px; height: 900px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent) 0%, transparent 65%);
+    top: -380px; right: -380px; }
+  .glow.two { background: radial-gradient(circle, color-mix(in srgb, var(--accent2) 18%, transparent) 0%, transparent 65%);
+    top: auto; right: auto; bottom: -420px; left: -420px; }
+  .grid { position: absolute; inset: 0; opacity: .06;
+    background-image: linear-gradient(var(--text) 1px, transparent 1px), linear-gradient(90deg, var(--text) 1px, transparent 1px);
+    background-size: 54px 54px; }
+
+  .frame { position: absolute; inset: {{ inset }}; display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: space-between; align-items: center;
+    font-weight: 600; font-size: 28px; color: var(--muted); letter-spacing: .5px; }
+  .pill { color: var(--bg); background: var(--accent); padding: 8px 20px; border-radius: 999px; }
+
+  .footer { position: absolute; left: 90px; right: 90px; bottom: 70px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 28px; color: var(--muted); font-weight: 600; }
+  .swipe { color: var(--accent); }
+
+  /* cover */
+  .cover .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; }
+  .cover h1 { font-family: "Poppins"; font-size: 104px; line-height: 1.08; letter-spacing: -1.5px; }
+  .cover h1 em { font-style: normal; color: var(--accent); }
+  .cover p { margin-top: 40px; font-size: 40px; line-height: 1.35; color: var(--muted); }
+  .bar { width: 140px; height: 12px; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 6px; margin-bottom: 48px; }
+
+  /* content */
+  .content .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; }
+  .num { font-family: "Poppins"; font-size: 150px; line-height: 1; color: transparent;
+    -webkit-text-stroke: 3px var(--accent); margin-bottom: 20px; }
+  .content h2 { font-family: "Poppins"; font-size: 72px; line-height: 1.12; margin-bottom: 36px; letter-spacing: -.5px; }
+  .text { font-size: 44px; line-height: 1.45; color: var(--text); }
+  .text b { color: var(--accent); font-weight: 600; }
+  pre { margin-top: 40px; background: var(--surface); border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 24px; padding: 34px 38px; font-family: "Mono"; font-size: 32px; line-height: 1.5;
+    color: var(--accent); white-space: pre-wrap; word-break: break-word; }
+
+  /* cta */
+  .cta .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: safe center; align-items: flex-start; }
+  .cta h2 { font-family: "Poppins"; font-size: 88px; line-height: 1.1; margin-bottom: 40px; }
+  .cta p { font-size: 44px; line-height: 1.4; color: var(--muted); margin-bottom: 60px; }
+  .actions { display: flex; gap: 22px; flex-wrap: wrap; }
+  .actions span { font-size: 34px; font-weight: 600; padding: 18px 30px; border-radius: 18px;
+    background: var(--surface); border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .handle { font-family: "Poppins"; font-size: 64px; color: var(--accent); margin-top: 70px; }
+  body.reel .cover h1 { font-size: 112px; }
+  body.reel .content h2 { font-size: 76px; }
+  body.reel .text { font-size: 48px; }
+  .series { display: flex; align-items: center; gap: 14px; color: var(--text); letter-spacing: 3px; font-size: 26px; }
+  .series i { width: 16px; height: 16px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 18px var(--accent); display: inline-block; }
+</style>
+</head>
+<body class="{{ kind }} {{ layout }}">
+  <div class="glow"></div><div class="glow two"></div><div class="grid"></div>
+
+  <div class="frame">
+    <div class="top">
+      <span class="series"><i></i>{{ series }}</span>
+      <span class="pill">{{ index }}/{{ total }}</span>
+    </div>
+
+    {% if kind == "cover" %}
+    <div class="body fit">
+      <div class="bar"></div>
+      <h1>{{ hook_html | safe }}</h1>
+      {% if subhook %}<p>{{ subhook }}</p>{% endif %}
+    </div>
+
+    {% elif kind == "content" %}
+    <div class="body fit">
+      <div class="num">{{ "%02d" % number }}</div>
+      <h2>{{ heading }}</h2>
+      <div class="text">{{ body_html | safe }}</div>
+      {% if code %}<pre>{{ code }}</pre>{% endif %}
+    </div>
+
+    {% else %}
+    <div class="body fit">
+      <h2>Found this useful?</h2>
+      <p>{{ cta }}</p>
+      <div class="actions"><span>Save it</span><span>Share it</span><span>Follow</span></div>
+      <div class="handle">{{ handle }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if layout == "post" %}
+  <div class="footer">
+    <span>{{ handle }}</span>
+    {% if kind != "cta" %}<span class="swipe">Swipe →</span>{% else %}<span></span>{% endif %}
+  </div>
+  {% endif %}
+
+<script>
+  // Shrink text until it fits the frame, so long slides never overflow.
+  document.fonts.ready.then(() => {
+    const box = document.querySelector(".fit");
+    const els = box.querySelectorAll("h1, h2, .text, p, pre");
+    let guard = 0;
+    while (box.scrollHeight > box.clientHeight + 1 && guard++ < 60) {
+      els.forEach(el => {
+        const fs = parseFloat(getComputedStyle(el).fontSize);
+        el.style.fontSize = (fs * 0.96) + "px";
+      });
+    }
+    document.body.dataset.ready = "1";
+  });
+</script>
+</body>
+</html>

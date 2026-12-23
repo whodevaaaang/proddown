@@ -1,0 +1,176 @@
+{
+  "pillar": "outage",
+  "topic": "AWS S3 outage, February 2017",
+  "hook": "One typo took down **a chunk of the internet**",
+  "subhook": "How a routine command broke AWS S3 for about four hours",
+  "slides": [
+    {
+      "heading": "28 Feb 2017, US-East-1",
+      "body": "Amazon S3 in its biggest region stopped responding. Thousands of sites and apps that stored files there broke with it, all at once.",
+      "code": ""
+    },
+    {
+      "heading": "It started with a debugging task",
+      "body": "The S3 billing system was running slow. An engineer ran an approved playbook command to **remove a few servers** from one subsystem.",
+      "code": ""
+    },
+    {
+      "heading": "One wrong input",
+      "body": "A parameter was entered incorrectly. Instead of a few servers, the command removed a **much larger set**, including servers behind two critical subsystems.",
+      "code": ""
+    },
+    {
+      "heading": "The subsystems that went down",
+      "body": "The **index** subsystem tracks where every object lives. The **placement** subsystem decides where new data goes. Without them, S3 could not serve reads or writes.",
+      "code": ""
+    },
+    {
+      "heading": "Restarting took hours",
+      "body": "These systems hadn't been fully restarted in years and S3 had grown massively. The **safety checks** on restart took far longer than anyone expected.",
+      "code": ""
+    },
+    {
+      "heading": "Even the status page broke",
+      "body": "AWS couldn't update its own **health dashboard**: its admin console depended on S3. Updates went out on Twitter instead.",
+      "code": ""
+    },
+    {
+      "heading": "The lesson",
+      "body": "AWS changed the tool so it removes capacity **slowly** and refuses to go below a safe minimum. Guardrails beat being careful.",
+      "code": "# the fix in spirit\nif remaining < MIN_SAFE: abort()"
+    }
+  ],
+  "cta": "Real outages, real lessons. Follow so you don't repeat them.",
+  "caption": "One mistyped input in a routine command took a huge part of the internet offline.\n\nIn February 2017, an AWS engineer meant to remove a few servers from S3's billing system. A wrong parameter removed far more, including the servers behind S3's index and placement subsystems.\n\nThe fix wasn't telling people to be careful. They made the tool itself refuse unsafe changes.\n\nWhat's the scariest command you've run in production?",
+  "hashtags": [
+    "#aws",
+    "#devops",
+    "#sre",
+    "#outage",
+    "#cloudcomputing",
+    "#postmortem",
+    "#softwareengineering",
+    "#systemdesign",
+    "#btech",
+    "#engineeringstudents",
+    "#techstories",
+    "#proddown"
+  ],
+  "yt_title": "One typo took down a chunk of the internet (AWS S3, 2017)",
+  "yt_description": "In 2017 one wrong input in a routine command took AWS S3 offline for hours. Here's exactly what happened and what AWS changed.",
+  "yt_tags": [
+    "aws",
+    "s3 outage",
+    "devops",
+    "sre",
+    "postmortem",
+    "system design"
+  ],
+  "source_url": "https://aws.amazon.com/message/41926/",
+  "source_title": "Summary of the Amazon S3 Service Disruption in the Northern Virginia (US-EAST-1) Region",
+  "source_id": "sample:aws-s3-2017",
+  "grounded": true,
+  "reel_script": {
+    "scenes": [
+      {
+        "type": "hook",
+        "set": "datacenter",
+        "camera": "dolly",
+        "narration": "One mistyped command took down a huge chunk of the internet.",
+        "headline": "One typo. **The internet** broke."
+      },
+      {
+        "type": "shot",
+        "set": "datacenter",
+        "action": "idle",
+        "camera": "orbit",
+        "event": "none",
+        "kicker": "28 FEB 2017",
+        "headline": "AWS S3, **US-East-1**",
+        "narration": "February 28, 2017. Amazon S3, in its biggest region, was running like any other day."
+      },
+      {
+        "type": "shot",
+        "set": "desk",
+        "action": "type",
+        "camera": "push",
+        "event": "none",
+        "kicker": "9:37 AM",
+        "screen_title": "s3-billing-debug",
+        "screen_lines": [
+          "$ run playbook: remove-capacity",
+          "target: billing subsystem",
+          "servers: a few"
+        ],
+        "narration": "An engineer debugging a slow billing system ran an approved playbook command to remove a few servers."
+      },
+      {
+        "type": "shot",
+        "set": "monitor",
+        "camera": "push",
+        "event": "overshoot",
+        "kicker": "ONE WRONG INPUT",
+        "screen_title": "s3-billing-debug",
+        "screen_lines": [
+          "$ run playbook: remove-capacity",
+          "removing servers..."
+        ],
+        "narration": "But one input was entered wrong, and it removed far more servers than intended."
+      },
+      {
+        "type": "shot",
+        "set": "datacenter",
+        "action": "shocked",
+        "camera": "dolly",
+        "event": "fail_wave",
+        "narration": "Those servers ran the index and placement subsystems. Without them, S3 couldn't serve requests."
+      },
+      {
+        "type": "flow",
+        "narration": "The index tracks where every object lives, and placement depends on it. Both went down.",
+        "nodes": [
+          "Capacity tool",
+          "Index subsystem",
+          "Placement subsystem"
+        ],
+        "fail": 1,
+        "note": "No index = no reads, no writes"
+      },
+      {
+        "type": "stat",
+        "narration": "They hadn't been fully restarted in years, so recovery took more than four hours.",
+        "value": "4",
+        "suffix": "HRS+",
+        "label": "S3 disruption"
+      },
+      {
+        "type": "shot",
+        "set": "controlroom",
+        "action": "no",
+        "camera": "push",
+        "event": "screens_down",
+        "kicker": "THE IRONY",
+        "narration": "Even AWS couldn't update its own health dashboard, because it depended on S3."
+      },
+      {
+        "type": "list",
+        "narration": "So AWS changed the tool. It now removes capacity slowly and refuses to drop below a safe minimum.",
+        "title": "What AWS changed",
+        "items": [
+          "Remove capacity slowly",
+          "Block going below minimum",
+          "Audit other tools"
+        ]
+      },
+      {
+        "type": "shot",
+        "set": "datacenter",
+        "action": "thumbsup",
+        "camera": "low",
+        "event": "recover",
+        "headline": "**Guardrails** beat being careful",
+        "narration": "The lesson? Guardrails beat being careful."
+      }
+    ]
+  }
+}

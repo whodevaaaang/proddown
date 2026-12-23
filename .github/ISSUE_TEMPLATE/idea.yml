@@ -1,0 +1,47 @@
+name: Post idea
+description: Drop an idea. The bot researches it, builds the post and publishes it.
+title: "Idea: "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Idea
+      description: What should the post be about? Add your angle or opinion. That's what makes it yours.
+      placeholder: "Why IRCTC Tatkal crashes at exactly 10 AM, and what a queue system would change"
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Source links (optional)
+      description: Articles, postmortems or docs to base it on. If you leave this empty, the bot looks it up on Wikipedia.
+      placeholder: "https://..."
+  - type: dropdown
+    id: series
+    attributes:
+      label: Series
+      options:
+        - Auto (my own idea)
+        - Outage Autopsy
+        - How India Runs
+        - CVE in 60 Seconds
+        - Bugs That Cost Crores
+      default: 0
+  - type: dropdown
+    id: format
+    attributes:
+      label: Format
+      options:
+        - Both (reel + carousel)
+        - Reel + YouTube Short only
+        - Carousel only
+      default: 0
+  - type: dropdown
+    id: when
+    attributes:
+      label: When
+      options:
+        - Publish now
+        - Preview first (I'll comment /publish)
+      default: 0
