@@ -137,7 +137,7 @@ theme:
 # ── LLM ────────────────────────────────────────────────────
 llm:
   provider: "gemini"             # "gemini" (free tier) or "anthropic"
-  gemini_model: "gemini-2.5-flash"
+  gemini_model: "auto"             # "auto" picks the best Flash model your key can use
   anthropic_model: "claude-haiku-5-5"
 
 # ── AI reels ───────────────────────────────────────────────

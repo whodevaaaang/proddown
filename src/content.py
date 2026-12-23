@@ -101,16 +101,64 @@ def _extract_json(text: str) -> dict:
     return json.loads(text[start:end + 1])
 
 
-def _call_gemini(prompt: str, model: str) -> str:
-    r = requests.post(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-        params={"key": os.environ["GEMINI_API_KEY"]},
-        json={"contents": [{"parts": [{"text": prompt}]}],
-              "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}},
-        timeout=180,
-    )
+GEMINI = "https://generativelanguage.googleapis.com/v1beta"
+_SKIP = re.compile(r"image|tts|audio|live|embed|transcribe|omni|computer|robotics|vision|aqa|learnlm|gemma|banana|translate|exp")
+_working_model = None
+
+
+def gemini_text_models() -> list[str]:
+    """Ask the API which Flash text models this key can use, best first.
+
+    Google retires model names regularly, so we never rely on a hard-coded one alone."""
+    r = requests.get(f"{GEMINI}/models", params={"key": os.environ["GEMINI_API_KEY"], "pageSize": 1000}, timeout=60)
     r.raise_for_status()
-    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    names = [m["name"].split("/", 1)[-1] for m in r.json().get("models", [])
+             if "generateContent" in m.get("supportedGenerationMethods", [])]
+    flash = [n for n in names if "flash" in n and not _SKIP.search(n)]
+
+    def rank(n):
+        v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        return ("-lite" not in n, "preview" not in n, float(v.group(1)) if v else 0.0)
+    return sorted(flash, key=rank, reverse=True)
+
+
+def _call_gemini(prompt: str, model: str) -> str:
+    global _working_model
+    tried, candidates = [], []
+    if _working_model:
+        candidates.append(_working_model)
+    if model and model != "auto":
+        candidates.append(model)
+    candidates.append("__discover__")
+    last = None
+    for m in candidates:
+        if m == "__discover__":
+            extra = [x for x in gemini_text_models() if x not in tried]
+            print(f"  available Gemini models: {extra[:6]}")
+            candidates.extend(extra[:6])
+            continue
+        if m in tried:
+            continue
+        tried.append(m)
+        r = requests.post(
+            f"{GEMINI}/models/{m}:generateContent",
+            params={"key": os.environ["GEMINI_API_KEY"]},
+            json={"contents": [{"parts": [{"text": prompt}]}],
+                  "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}},
+            timeout=240,
+        )
+        if r.status_code in (404, 403, 429) or (r.status_code == 400 and "not found" in r.text.lower()):
+            print(f"  model {m} unavailable ({r.status_code}), trying another")
+            last = r
+            continue
+        r.raise_for_status()
+        if _working_model != m:
+            print(f"  using Gemini model: {m}")
+        _working_model = m
+        parts = r.json()["candidates"][0]["content"]["parts"]
+        return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    raise RuntimeError(f"No usable Gemini model for this key (last: {last.status_code if last is not None else '?'} "
+                       f"{last.text[:300] if last is not None else ''})")
 
 
 def _call_anthropic(prompt: str, model: str) -> str:
