@@ -1,0 +1,157 @@
+{
+  "usable": true,
+  "topic": "Google Cloud Filestore Self-DDoS 2022",
+  "hook": "How Google **DDoS'd** Its Own Cloud",
+  "subhook": "A rogue internal tool triggered a global 429 lockout for 3 hours",
+  "slides": [
+    {
+      "heading": "The Global 429 Lockout",
+      "body": "On September 13, 2022, developers opening **Google Cloud Filestore** hit a wall. Every list request threw **HTTP 429 Too Many Requests**, locking down the Cloud Console UI, gcloud CLI, and read APIs worldwide.",
+      "code": ""
+    },
+    {
+      "heading": "Writes Succeeded, Reads Died",
+      "body": "Mutate operations like **CreateInstance** and **CreateBackup** were still going through in the backend. But because **read-only APIs** failed, nobody could check provisioning status or view existing instances.",
+      "code": ""
+    },
+    {
+      "heading": "A Rogue Internal Service",
+      "body": "Filestore uses a **global API limit** to prevent traffic overload. But the flood wasn't from external attackers. An internal Google service managing numerous GCP projects malfunctioned and **slammed the Filestore API** with requests.",
+      "code": ""
+    },
+    {
+      "heading": "Shared Limits, Shared Failure",
+      "body": "Because Filestore enforced a **single global quota** across the entire service, the runaway internal backend exhausted the limit for everyone. Asli culprit internal hi nikla, but customers paid the price.",
+      "code": ""
+    },
+    {
+      "heading": "Pulling The Plug",
+      "body": "Alerts triggered at 07:47 PDT. Once the rogue service was identified, engineers initiated a **manual shutdown at 10:33 PDT**, clearing the throttle and restoring global read operations by 10:42 PDT.",
+      "code": ""
+    },
+    {
+      "heading": "The Engineering Lesson",
+      "body": "Global rate limits create **global blast radiuses**. Multi-tenant systems must enforce tenant isolation and separate internal system workloads from customer quota pools.",
+      "code": ""
+    }
+  ],
+  "cta": "Follow Prod Down for real postmortems and system design breakdowns.",
+  "caption": "Imagine deploying your cloud storage only to realize Google's own internal automation is DDoS-ing the control plane.\n\nOn September 13, 2022, Google Cloud Filestore locked out users globally for 3 hours and 12 minutes with HTTP 429 errors. An internal tool managing GCP projects went haywire and consumed the entire global API quota.\n\nWrites still executed under the hood, but read operations like ListInstances were completely choked worldwide until engineers manually halted the runaway service.\n\nHave you ever had internal automation or background workers accidentally take down your production APIs?",
+  "hashtags": [
+    "#googlecloud",
+    "#gcp",
+    "#devops",
+    "#sre",
+    "#cloudcomputing",
+    "#systemdesign",
+    "#softwareengineering",
+    "#postmortem",
+    "#outage",
+    "#ratecloud",
+    "#cloudarchitecture",
+    "#techhumor"
+  ],
+  "yt_title": "How Google Accidental DDoS'd Its Own Cloud Storage",
+  "yt_description": "In September 2022, a malfunctioning internal Google tool saturated Filestore's global API quota, throwing HTTP 429 errors globally for over three hours. Here is the postmortem breakdown of how it happened.",
+  "yt_tags": [
+    "google cloud",
+    "gcp outage",
+    "cloud filestore",
+    "sre postmortem",
+    "system design",
+    "rate limiting",
+    "devops"
+  ],
+  "reel_script": {
+    "scenes": [
+      {
+        "type": "hook",
+        "narration": "Google accidentally knocked out its own cloud with a rogue internal background service.",
+        "headline": "Google **DDoS'd Itself**",
+        "visual": "Dramatic low-angle view of massive glowing server racks in an enterprise cloud facility with flashing red warning beacons"
+      },
+      {
+        "type": "shot",
+        "set": "desk",
+        "action": "shocked",
+        "camera": "push",
+        "kicker": "OUTAGE BEGINS",
+        "headline": "Read Calls Dead",
+        "screen_title": "gcloud filestore",
+        "screen_lines": [
+          "$ gcloud filestore instances list",
+          "ERROR: 429 Rate Limit Exceeded"
+        ],
+        "narration": "On September 13, 2022, developers worldwide suddenly saw every Google Cloud Filestore read request fail.",
+        "event": "none"
+      },
+      {
+        "type": "shot",
+        "set": "monitor",
+        "action": "type",
+        "event": "overshoot",
+        "camera": "handheld",
+        "screen_title": "Cloud Console Status",
+        "screen_lines": [
+          "ListInstances: HTTP 429",
+          "Global Throttling: ACTIVE"
+        ],
+        "narration": "Console dashboards and gcloud CLI commands were throwing HTTP 429, meaning too many requests.",
+        "kicker": "",
+        "headline": ""
+      },
+      {
+        "type": "compare",
+        "a_title": "MUTATE CALLS",
+        "a_text": "CreateInstance succeeded",
+        "b_title": "READ CALLS",
+        "b_text": "ListInstances failed 429",
+        "narration": "Mutate commands like CreateInstance still worked, but nobody could read instance status or check operation progress."
+      },
+      {
+        "type": "flow",
+        "nodes": [
+          "Internal Service",
+          "Global Limit",
+          "Customer APIs"
+        ],
+        "fail": 1,
+        "note": "Global quota pool exhausted",
+        "narration": "The culprit was internal. A Google service managing GCP projects malfunctioned and flooded the Filestore API with massive traffic."
+      },
+      {
+        "type": "stat",
+        "value": "192",
+        "prefix": "",
+        "suffix": "MINS",
+        "label": "GLOBAL READ OUTAGE",
+        "narration": "Because Filestore enforced a single global rate limit, customer access broke worldwide for 192 minutes."
+      },
+      {
+        "type": "shot",
+        "set": "controlroom",
+        "action": "type",
+        "event": "recover",
+        "camera": "orbit",
+        "kicker": "MANUAL INTERVENTION",
+        "headline": "Service Terminated",
+        "narration": "Engineers investigated the spike and manually shut down the rogue internal service to bring Filestore back.",
+        "screen_title": "",
+        "screen_lines": []
+      },
+      {
+        "type": "lesson",
+        "text": "Never share **global limits** across tenants",
+        "narration": "The lesson? Never share a single global quota pool without isolating internal workloads from customers."
+      }
+    ]
+  },
+  "pillar": "outage",
+  "source_id": "outage:https://status.cloud.google.com/incidents/X8SNkK2BPyCrc1sveeiu",
+  "source_url": "https://status.cloud.google.com/incidents/X8SNkK2BPyCrc1sveeiu",
+  "source_title": "Google outage",
+  "grounded": true,
+  "formats": [
+    "reel"
+  ]
+}

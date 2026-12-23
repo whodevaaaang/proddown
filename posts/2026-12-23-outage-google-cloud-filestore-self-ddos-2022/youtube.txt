@@ -1,0 +1,12 @@
+TITLE:
+How Google Accidental DDoS'd Its Own Cloud Storage #Shorts
+
+DESCRIPTION:
+In September 2022, a malfunctioning internal Google tool saturated Filestore's global API quota, throwing HTTP 429 errors globally for over three hours. Here is the postmortem breakdown of how it happened.
+
+Source: https://status.cloud.google.com/incidents/X8SNkK2BPyCrc1sveeiu
+
+#googlecloud #gcp #devops #sre #cloudcomputing #systemdesign #softwareengineering #postmortem #Shorts
+
+TAGS:
+google cloud, gcp outage, cloud filestore, sre postmortem, system design, rate limiting, devops

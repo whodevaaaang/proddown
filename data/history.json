@@ -11,5 +11,18 @@
     "issue": "",
     "published": false,
     "results": {}
+  },
+  {
+    "date": "2026-12-23",
+    "pillar": "outage",
+    "source_id": "outage:https://status.cloud.google.com/incidents/X8SNkK2BPyCrc1sveeiu",
+    "topic": "Google Cloud Filestore Self-DDoS 2022",
+    "formats": [
+      "reel"
+    ],
+    "folder": "posts/2026-12-23-outage-google-cloud-filestore-self-ddos-2022",
+    "issue": "",
+    "published": false,
+    "results": {}
   }
 ]

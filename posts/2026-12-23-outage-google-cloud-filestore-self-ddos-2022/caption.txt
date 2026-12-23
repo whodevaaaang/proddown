@@ -1,0 +1,11 @@
+Imagine deploying your cloud storage only to realize Google's own internal automation is DDoS-ing the control plane.
+
+On September 13, 2022, Google Cloud Filestore locked out users globally for 3 hours and 12 minutes with HTTP 429 errors. An internal tool managing GCP projects went haywire and consumed the entire global API quota.
+
+Writes still executed under the hood, but read operations like ListInstances were completely choked worldwide until engineers manually halted the runaway service.
+
+Have you ever had internal automation or background workers accidentally take down your production APIs?
+
+Source: https://status.cloud.google.com/incidents/X8SNkK2BPyCrc1sveeiu
+
+#googlecloud #gcp #devops #sre #cloudcomputing #systemdesign #softwareengineering #postmortem #outage #ratecloud #cloudarchitecture #techhumor
