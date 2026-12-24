@@ -1,0 +1,157 @@
+{
+  "usable": true,
+  "topic": "Cloudbleed buffer overflow 2017",
+  "hook": "How one buffer bug leaked **18 million** secrets",
+  "subhook": "A parser upgrade silently dumped cookies, passwords, and private keys.",
+  "slides": [
+    {
+      "heading": "A silent edge leak",
+      "body": "In February 2017, Google Project Zero discovered an active memory leak at Cloudflare, a CDN powering nearly **two million websites**. Server memory was dumping raw customer data straight into unrelated web traffic.",
+      "code": ""
+    },
+    {
+      "heading": "The hidden parser flaw",
+      "body": "A latent **buffer overflow** existed in Cloudflare's legacy Ragel parser for years without leaking, safely masked by internal NGINX buffering. But when engineers rolled out **cf-html**, buffer handling shifted, exposing the bug.",
+      "code": ""
+    },
+    {
+      "heading": "Secrets spilled in plain sight",
+      "body": "Live server RAM was appended to HTTP responses over **18 million times**. The leaked data included auth tokens, cookies, POST bodies, password manager data, dating site chats, and even Cloudflare's internal encryption key.",
+      "code": ""
+    },
+    {
+      "heading": "Cached by search engines",
+      "body": "Because Cloudflare returned this leaked memory inside regular web pages, **search engine crawlers** scraped and cached the private data publicly across the internet, amplifying the breach.",
+      "code": ""
+    },
+    {
+      "heading": "The silent blast radius",
+      "body": "Between February 13 and 18, roughly **1 in 3,300,000 requests** leaked memory. Services like Uber, Fitbit, and OkCupid scrambled to check exposure, while engineers rushed to purge cached memory worldwide.",
+      "code": ""
+    },
+    {
+      "heading": "The engineering lesson",
+      "body": "Legacy code isn't safe just because it hasn't crashed yet. Changing an **upstream dependency** or buffer wrapper can turn dormant memory bugs into catastrophic public leaks in seconds.",
+      "code": ""
+    }
+  ],
+  "cta": "Follow Prod Down for real engineering post-mortems.",
+  "caption": "In February 2017, Cloudflare suffered Cloudbleed, a vulnerability where a latent buffer overflow in their Ragel parser began dumping raw server memory into ordinary web responses.\n\nFor years, internal NGINX buffers kept the overflow safely hidden. But the rollout of cf-html subtly altered memory buffering. The result? Over 18 million requests leaked private authentication tokens, cookies, messages, and internal keys into public traffic—and straight into search engine caches.\n\nHave you ever seen an upstream architectural change awaken a dormant bug in legacy code?",
+  "hashtags": [
+    "#cloudbleed",
+    "#cloudflare",
+    "#infosec",
+    "#cybersecurity",
+    "#softwareengineering",
+    "#bufferoverflow",
+    "#systemdesign",
+    "#backenddevelopment",
+    "#websecurity",
+    "#devops",
+    "#programming",
+    "#techfail"
+  ],
+  "yt_title": "Cloudbleed: The Tiny Buffer Bug That Leaked 18M Secrets",
+  "yt_description": "In 2017, a dormant buffer overflow in Cloudflare's parser began leaking server memory into HTTP responses. Over 18 million requests exposed private keys, auth tokens, and session cookies to the web.",
+  "yt_tags": [
+    "cloudbleed",
+    "cloudflare",
+    "buffer overflow",
+    "cybersecurity",
+    "software engineering",
+    "tech postmortem",
+    "devops",
+    "security breach"
+  ],
+  "reel_script": {
+    "scenes": [
+      {
+        "type": "hook",
+        "narration": "A tiny parser change leaked private memory eighteen million times across the internet.",
+        "headline": "The bug that leaked **18 million secrets**",
+        "visual": "A massive glowing data vault cracking open, spilling digital light into a dark void, cinematic 3D render"
+      },
+      {
+        "type": "shot",
+        "narration": "In February 2017, Google Project Zero discovered Cloudflare servers dumping raw memory.",
+        "set": "desk",
+        "action": "shocked",
+        "event": "none",
+        "camera": "push",
+        "kicker": "ZERO DAY",
+        "headline": "Memory leaking live",
+        "screen_title": "Tavis Ormandy report",
+        "screen_lines": [
+          "Host: cloudflare",
+          "Status: memory dump",
+          "Payload: tokens found"
+        ]
+      },
+      {
+        "type": "compare",
+        "narration": "Cloudflare thought internal NGINX buffers safely contained an ancient parser flaw.",
+        "a_title": "OLD NGINX",
+        "a_text": "Buffer masked overflow",
+        "b_title": "CF-HTML",
+        "b_text": "Exposed latent overflow"
+      },
+      {
+        "type": "shot",
+        "narration": "Deploying the new cf-html module shifted buffer behavior, unleashing the overflow.",
+        "set": "datacenter",
+        "action": "walk",
+        "event": "alarm",
+        "camera": "handheld",
+        "kicker": "BUFFER OVERFLOW",
+        "headline": "Buffers breached",
+        "screen_title": "",
+        "screen_lines": []
+      },
+      {
+        "type": "stat",
+        "narration": "Cloudflare estimated that memory leaked over eighteen million times before the patch.",
+        "value": "18",
+        "prefix": "",
+        "suffix": "M",
+        "label": "HTTP memory leak occurrences"
+      },
+      {
+        "type": "list",
+        "narration": "The leaked memory exposed session cookies, hotel bookings, and internal encryption keys.",
+        "title": "LEAKED CUSTOMER DATA",
+        "items": [
+          "Session cookies",
+          "Authentication tokens",
+          "Dating site chats",
+          "Machine encryption keys"
+        ]
+      },
+      {
+        "type": "shot",
+        "narration": "To make matters worse, search engine crawlers were caching the leaked credentials publicly.",
+        "set": "controlroom",
+        "action": "sit",
+        "event": "screens_down",
+        "camera": "push",
+        "kicker": "SEARCH ENGINE CACHE",
+        "headline": "Credentials indexed",
+        "screen_title": "",
+        "screen_lines": []
+      },
+      {
+        "type": "lesson",
+        "narration": "Dormant bugs never die. Any change to surrounding architecture can instantly expose them.",
+        "text": "Architectural changes can awaken **latent memory bugs**",
+        "visual": "A lone mechanical robot engineer examining fractured fiber optic lines in a quiet datacenter"
+      }
+    ]
+  },
+  "pillar": "bug",
+  "source_id": "bug:Cloudbleed",
+  "source_url": "https://en.wikipedia.org/wiki/Cloudbleed",
+  "source_title": "Cloudbleed",
+  "grounded": true,
+  "formats": [
+    "reel"
+  ]
+}

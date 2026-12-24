@@ -1,0 +1,9 @@
+In February 2017, Cloudflare suffered Cloudbleed, a vulnerability where a latent buffer overflow in their Ragel parser began dumping raw server memory into ordinary web responses.
+
+For years, internal NGINX buffers kept the overflow safely hidden. But the rollout of cf-html subtly altered memory buffering. The result? Over 18 million requests leaked private authentication tokens, cookies, messages, and internal keys into public traffic—and straight into search engine caches.
+
+Have you ever seen an upstream architectural change awaken a dormant bug in legacy code?
+
+Source: https://en.wikipedia.org/wiki/Cloudbleed
+
+#cloudbleed #cloudflare #infosec #cybersecurity #softwareengineering #bufferoverflow #systemdesign #backenddevelopment #websecurity #devops #programming #techfail

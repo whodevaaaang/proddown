@@ -1,0 +1,12 @@
+TITLE:
+Cloudbleed: The Tiny Buffer Bug That Leaked 18M Secrets #Shorts
+
+DESCRIPTION:
+In 2017, a dormant buffer overflow in Cloudflare's parser began leaking server memory into HTTP responses. Over 18 million requests exposed private keys, auth tokens, and session cookies to the web.
+
+Source: https://en.wikipedia.org/wiki/Cloudbleed
+
+#cloudbleed #cloudflare #infosec #cybersecurity #softwareengineering #bufferoverflow #systemdesign #backenddevelopment #Shorts
+
+TAGS:
+cloudbleed, cloudflare, buffer overflow, cybersecurity, software engineering, tech postmortem, devops, security breach
