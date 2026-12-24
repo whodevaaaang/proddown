@@ -24,5 +24,18 @@
     "issue": "",
     "published": false,
     "results": {}
+  },
+  {
+    "date": "2026-12-24",
+    "pillar": "cve",
+    "source_id": "cve:CVE-2026-156442",
+    "topic": "Quantum CatDV SQL injection CVE-2026-156442",
+    "formats": [
+      "reel"
+    ],
+    "folder": "posts/2026-12-24-cve-quantum-catdv-sql-injection-cve-2026-156442",
+    "issue": "",
+    "published": false,
+    "results": {}
   }
 ]
