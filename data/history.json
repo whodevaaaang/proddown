@@ -36,6 +36,11 @@
     "folder": "posts/2026-12-24-cve-quantum-catdv-sql-injection-cve-2026-156442",
     "issue": "",
     "published": false,
-    "results": {}
+    "results": {
+      "youtube": "manual"
+    },
+    "errors": [
+      "Instagram reel: POST /media failed (400): {'error': {'message': 'Invalid OAuth 2.0 Access Token', 'type': 'IGApiException', 'code': 190, 'error_data': {}, 'fbtrace_id': 'Aig6psJNlZP0_ZrvMdvu-kv'}}"
+    ]
   }
 ]
