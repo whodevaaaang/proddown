@@ -1,0 +1,12 @@
+TITLE:
+How a Blank Field Crashed Google Cloud Worldwide #Shorts
+
+DESCRIPTION:
+A breakdown of the June 2025 Google Cloud outage where an unhandled null pointer in Service Control took down global APIs, followed by a thundering herd on Spanner.
+
+Source: https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW
+
+#googlecloud #sre #devops #softwareengineering #cloudoutage #systemdesign #distributedsystems #techfail #Shorts
+
+TAGS:
+google cloud outage, system design, sre postmortem, software engineering, null pointer exception, thundering herd, cloud computing, prod down

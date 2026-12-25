@@ -1,0 +1,11 @@
+On June 12, 2025, a seemingly minor quota policy update triggered a worldwide outage across Google Cloud, impacting everything from Cloud Run to BigQuery.
+
+The policy update contained unintended blank fields. When Service Control—Google's control plane binary responsible for quota and authorization checks—read those fields, it hit an unhandled null pointer exception and crash looped globally.
+
+Even after SREs deployed a red-button fix within 40 minutes, us-central-1 took nearly three hours to recover because thousands of restarting tasks lacked exponential backoff and hammered the underlying Spanner database.
+
+Does your team enforce feature flags and strict backoff logic on every control plane release?
+
+Source: https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW
+
+#googlecloud #sre #devops #softwareengineering #cloudoutage #systemdesign #distributedsystems #techfail #codinglife #backend #postmortem #proddown

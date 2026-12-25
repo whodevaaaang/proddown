@@ -60,5 +60,18 @@
     "errors": [
       "Instagram reel: POST /media failed (400): {'error': {'message': 'Invalid OAuth 2.0 Access Token', 'type': 'IGApiException', 'code': 190, 'error_data': {}, 'fbtrace_id': 'AiYUShkA7Q3mXC0p7J30x50'}}"
     ]
+  },
+  {
+    "date": "2026-12-25",
+    "pillar": "outage",
+    "source_id": "outage:https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW",
+    "topic": "Google Cloud Service Control outage 2025",
+    "formats": [
+      "reel"
+    ],
+    "folder": "posts/2026-12-25-outage-google-cloud-service-control-outage-2025",
+    "issue": "",
+    "published": false,
+    "results": {}
   }
 ]

@@ -1,0 +1,167 @@
+{
+  "usable": true,
+  "topic": "Google Cloud Service Control outage 2025",
+  "hook": "A blank field crashed **Google Cloud globally**",
+  "subhook": "How an unhandled null pointer caused a worldwide control plane crash loop.",
+  "slides": [
+    {
+      "heading": "Global 503 Errors",
+      "body": "On June 12, 2025, external API requests to **Google Cloud** and Google Workspace began failing globally. Critical services including Cloud Run, BigQuery, and Pub/Sub were throwing widespread **503 errors**.",
+      "code": ""
+    },
+    {
+      "heading": "The Sleeping Bug",
+      "body": "Two weeks prior, Google deployed an update to **Service Control**, the API management plane handling auth and quota checks. The new code path had **no feature flag** and completely lacked proper error handling.",
+      "code": ""
+    },
+    {
+      "heading": "The Instant Trigger",
+      "body": "At 10:45 AM PDT, a quota policy update was pushed with **unintended blank fields**. Because quota metadata syncs globally within seconds, the corrupted policy reached regional **Spanner tables** worldwide instantly.",
+      "code": ""
+    },
+    {
+      "heading": "Global Crash Loop",
+      "body": "Regional Service Control binaries evaluated the updated policy, attempted to read the empty fields, and hit an unhandled **null pointer exception**. Without error catching, binaries globally entered a synchronized **crash loop**.",
+      "code": ""
+    },
+    {
+      "heading": "The Thundering Herd",
+      "body": "Engineers rolled out a **red-button kill switch** in 40 minutes to bypass the broken path. But in us-central-1, restarting tasks lacked **exponential backoff**, creating a thundering herd that crushed Spanner.",
+      "code": ""
+    },
+    {
+      "heading": "The Engineering Takeaway",
+      "body": "Control plane code must always be protected behind **feature flags** and input validation. In distributed architectures, recovery paths need **randomized backoff** to prevent restarts from killing internal databases.",
+      "code": ""
+    }
+  ],
+  "cta": "Follow Prod Down for breakdown of production disasters.",
+  "caption": "On June 12, 2025, a seemingly minor quota policy update triggered a worldwide outage across Google Cloud, impacting everything from Cloud Run to BigQuery.\n\nThe policy update contained unintended blank fields. When Service Control—Google's control plane binary responsible for quota and authorization checks—read those fields, it hit an unhandled null pointer exception and crash looped globally.\n\nEven after SREs deployed a red-button fix within 40 minutes, us-central-1 took nearly three hours to recover because thousands of restarting tasks lacked exponential backoff and hammered the underlying Spanner database.\n\nDoes your team enforce feature flags and strict backoff logic on every control plane release?",
+  "hashtags": [
+    "#googlecloud",
+    "#sre",
+    "#devops",
+    "#softwareengineering",
+    "#cloudoutage",
+    "#systemdesign",
+    "#distributedsystems",
+    "#techfail",
+    "#codinglife",
+    "#backend",
+    "#postmortem",
+    "#proddown"
+  ],
+  "yt_title": "How a Blank Field Crashed Google Cloud Worldwide",
+  "yt_description": "A breakdown of the June 2025 Google Cloud outage where an unhandled null pointer in Service Control took down global APIs, followed by a thundering herd on Spanner.",
+  "yt_tags": [
+    "google cloud outage",
+    "system design",
+    "sre postmortem",
+    "software engineering",
+    "null pointer exception",
+    "thundering herd",
+    "cloud computing",
+    "prod down"
+  ],
+  "reel_script": {
+    "scenes": [
+      {
+        "type": "hook",
+        "narration": "A single blank field once brought down Google Cloud across the entire globe.",
+        "headline": "A **blank field** broke Google",
+        "visual": "A massive server rack corridor suddenly fading into darkness as amber warning lights reflect across polished floor tiles."
+      },
+      {
+        "type": "shot",
+        "narration": "At 10:45 AM, external API requests worldwide suddenly started failing with massive 503 error spikes.",
+        "set": "controlroom",
+        "action": "shocked",
+        "event": "screens_down",
+        "camera": "push",
+        "kicker": "10:45 AM PDT",
+        "headline": "Global 503 Spikes",
+        "screen_title": "",
+        "screen_lines": []
+      },
+      {
+        "type": "flow",
+        "narration": "A routine quota policy update with blank fields had replicated globally through Spanner within seconds.",
+        "nodes": [
+          "Policy Update",
+          "Global Spanner",
+          "Service Control",
+          "API Gateway"
+        ],
+        "fail": 2,
+        "note": "Blank fields replicated worldwide"
+      },
+      {
+        "type": "shot",
+        "narration": "Google's Service Control binaries tried to read those blank values, hitting an unhandled null pointer exception.",
+        "set": "monitor",
+        "action": "type",
+        "event": "none",
+        "camera": "push",
+        "screen_title": "service_control.log",
+        "screen_lines": [
+          "FATAL: NullPointerException in…",
+          "Process terminated with exit…",
+          "Restarting service control task..."
+        ],
+        "kicker": "",
+        "headline": ""
+      },
+      {
+        "type": "stat",
+        "narration": "Site Reliability Engineers identified the issue and rolled out a red-button fix in 40 minutes.",
+        "value": "40",
+        "suffix": "MIN",
+        "label": "Red-button rollout time",
+        "prefix": ""
+      },
+      {
+        "type": "shot",
+        "narration": "However, restarting tasks immediately slammed the underlying Spanner database because there was no exponential backoff.",
+        "set": "datacenter",
+        "action": "run",
+        "event": "fail_wave",
+        "camera": "handheld",
+        "kicker": "THUNDERING HERD",
+        "headline": "Spanner Overloaded",
+        "screen_title": "",
+        "screen_lines": []
+      },
+      {
+        "type": "timeline",
+        "narration": "Taming this thundering herd in us-central-1 stretched the recovery out to nearly three hours.",
+        "events": [
+          {
+            "time": "10:45 AM",
+            "text": "Policy replicated"
+          },
+          {
+            "time": "11:25 AM",
+            "text": "Red-button deployed"
+          },
+          {
+            "time": "1:45 PM",
+            "text": "us-central-1 recovered"
+          }
+        ]
+      },
+      {
+        "type": "lesson",
+        "narration": "Always guard control planes with strict feature flags, null checks, and randomized backoff.",
+        "text": "Always protect with **feature flags**"
+      }
+    ]
+  },
+  "pillar": "outage",
+  "source_id": "outage:https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW",
+  "source_url": "https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW",
+  "source_title": "Google outage",
+  "grounded": true,
+  "formats": [
+    "reel"
+  ]
+}
