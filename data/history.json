@@ -90,6 +90,11 @@
     "folder": "posts/2026-12-25-india-myntra-sub-50ms-gpu-ads-ranker",
     "issue": "",
     "published": false,
-    "results": {}
+    "results": {
+      "youtube": "manual"
+    },
+    "errors": [
+      "Instagram reel: POST /media failed (400): {'error': {'message': 'Invalid OAuth 2.0 Access Token', 'type': 'IGApiException', 'code': 190, 'error_data': {}, 'fbtrace_id': 'Ag9DrQL4mKOAzw-cw0dZLxY'}}"
+    ]
   }
 ]
