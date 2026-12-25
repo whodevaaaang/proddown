@@ -1,0 +1,12 @@
+TITLE:
+How Myntra Slashed GPU Inference Latency to Under 50ms #Shorts
+
+DESCRIPTION:
+Myntra accelerated their banner ranking model 30x on GPUs, yet P99 latency didn't improve. Discover how eliminating request-path memory allocations unlocked sub-50ms tail latency at Indian scale.
+
+Source: https://medium.com/myntra-engineering/ads-rank-series-part-1-decoupling-banner-ranking-onto-a-sub-50-ms-gpu-serving-stack-bc6650ff826e?source=rss----7484818e9f88---4
+
+#softwareengineering #systemdesign #machinelearning #mlops #backend #distributedcomputing #gpuserving #highperformance #Shorts
+
+TAGS:
+system design, gpu inference, myntra engineering, triton inference server, mlops, low latency, software architecture
