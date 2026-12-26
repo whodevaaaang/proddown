@@ -1,0 +1,179 @@
+{
+  "usable": true,
+  "topic": "Intel Pentium FDIV bug 1994",
+  "hook": "Five missing numbers cost Intel **$475 million**",
+  "subhook": "How a hardware division glitch caused the first microchip recall in history",
+  "slides": [
+    {
+      "heading": "The Race to Double Division Speed",
+      "body": "In 1994, Intel upgraded the Pentium over the 486DX using the **SRT algorithm**. It generated two quotient bits per cycle instead of one, relying on a 2,048-cell programmable logic array lookup table.",
+      "code": ""
+    },
+    {
+      "heading": "Five Missing Numbers in Silicon",
+      "body": "When compiling the array into fabrication masks, **five +2 values** failed to reach lithography equipment. As a result, five etched physical cells that should have contained +2 contained **zero**.",
+      "code": ""
+    },
+    {
+      "heading": "A Mathematician Catches the Flaw",
+      "body": "Professor Thomas Nicely noticed calculation inconsistencies while enumerating primes. Dividing **4,195,835 by 3,145,727** triggered the empty cells, producing recursive errors up to the fifth significant digit.",
+      "code": ""
+    },
+    {
+      "heading": "The PR Disaster Unfolds",
+      "body": "Intel knew internally by June 1994, but initially refused replacements unless users proved they were affected. The tech community rebelled, and **IBM abruptly halted** sales of Intel-based PCs.",
+      "code": ""
+    },
+    {
+      "heading": "The First Chip Recall in History",
+      "body": "Facing severe backlash, Intel announced an unconditional replacement policy on December 20, 1994. They incurred a **$475 million pretax charge** (~₹3,900 crore) to write off and replace defective chips.",
+      "code": ""
+    },
+    {
+      "heading": "Engineering Lesson: Verify Before Etching",
+      "body": "Hardware bugs cannot be patched with an over-the-air hotfix. The FDIV disaster transformed computer architecture, making **formal verification** and mathematical model checking mandatory across the semiconductor industry.",
+      "code": ""
+    }
+  ],
+  "cta": "Follow Prod Down for more engineering postmortems.",
+  "caption": "In 1994, Intel tried to speed up floating-point division on the new Pentium processor. But during fabrication, five lookup table entries were lost. Five physical cells were etched as zeroes instead of positive two.\n\nMathematician Thomas Nicely noticed inconsistencies while calculating prime numbers. Dividing 4,195,835 by 3,145,727 hit those empty cells, returning inaccurate results. When Intel initially downplayed the flaw, the backlash was instantaneous. IBM paused PC shipments, and consumer trust collapsed.\n\nIntel was forced to issue the first full computer chip recall in history, taking a massive $475 million pretax charge (~₹3,900 crore). Hardware mein koi rollback button nahi hota.\n\nIf you found a bug that only hit 1 in 9 billion random calculations, would you recall the hardware?",
+  "hashtags": [
+    "#softwareengineering",
+    "#intel",
+    "#pentium",
+    "#hardwarebug",
+    "#systemdesign",
+    "#computerscience",
+    "#techhistory",
+    "#semiconductor",
+    "#debugging",
+    "#codinglife",
+    "#devcommunity",
+    "#techfacts"
+  ],
+  "yt_title": "The 5-Number Mistake That Cost Intel $475M",
+  "yt_description": "In 1994, five missing values in a lookup table caused the famous Pentium FDIV bug. Discover how a tiny math error forced Intel into history's first computer chip recall, costing $475 million.",
+  "yt_tags": [
+    "intel",
+    "pentium",
+    "fdiv bug",
+    "computer hardware",
+    "software engineering",
+    "tech history",
+    "debugging",
+    "microprocessors"
+  ],
+  "reel_script": {
+    "scenes": [
+      {
+        "type": "hook",
+        "narration": "Five missing numbers inside a microprocessor cost Intel four hundred seventy-five million dollars.",
+        "headline": "Intel's **$475M** Math Bug",
+        "visual": "Extreme macro close-up of a glowing silicon computer processor die with microscopic circuit traces"
+      },
+      {
+        "type": "shot",
+        "narration": "In 1994, mathematician Thomas Nicely noticed strange calculation errors while computing prime numbers on a Pentium.",
+        "set": "desk",
+        "action": "type",
+        "event": "none",
+        "camera": "push",
+        "kicker": "JUNE 1994",
+        "headline": "Calculations Drift Off",
+        "screen_title": "prime_calc.c",
+        "screen_lines": [
+          "running prime enumeration...",
+          "inconsistency detected",
+          "checking 486 vs pentium"
+        ]
+      },
+      {
+        "type": "flow",
+        "narration": "Intel used the SRT algorithm to double division speeds, relying on a hardware lookup table.",
+        "nodes": [
+          "SRT Algorithm",
+          "PLA Lookup Table",
+          "Etched Silicon Cells"
+        ],
+        "fail": 1,
+        "note": "5 values dropped"
+      },
+      {
+        "type": "compare",
+        "narration": "During fabrication, five table values were omitted, etching zeroes into the chip instead of positive two.",
+        "a_title": "INTENDED VALUE",
+        "a_text": "+2 in PLA cell",
+        "b_title": "ACTUAL ETCHED",
+        "b_text": "0 in PLA cell"
+      },
+      {
+        "type": "shot",
+        "narration": "Dividing specific numbers hit those empty cells, corrupting division results up to the fifth digit.",
+        "set": "monitor",
+        "action": "shocked",
+        "event": "overshoot",
+        "camera": "push",
+        "kicker": "FDIV BUG",
+        "headline": "4,195,835 / 3,145,727",
+        "screen_title": "division_test.c",
+        "screen_lines": [
+          "div 4195835, 3145727",
+          "returned: 1.333739...",
+          "expected: 1.333820..."
+        ]
+      },
+      {
+        "type": "timeline",
+        "narration": "When Nicely published his findings, Intel insisted the bug was too minor for an automatic replacement.",
+        "events": [
+          {
+            "time": "Jun 1994",
+            "text": "Math errors spotted"
+          },
+          {
+            "time": "Oct 1994",
+            "text": "Reported to Intel"
+          },
+          {
+            "time": "Nov 1994",
+            "text": "CNN broadcasts flaw"
+          }
+        ]
+      },
+      {
+        "type": "shot",
+        "narration": "IBM halted PC shipments and customer outrage exploded, sending Intel into full damage control.",
+        "set": "controlroom",
+        "action": "sad",
+        "event": "screens_down",
+        "camera": "handheld",
+        "kicker": "MARKET REACTION",
+        "headline": "IBM Halts Sales",
+        "screen_title": "",
+        "screen_lines": []
+      },
+      {
+        "type": "stat",
+        "narration": "Intel conceded and executed history's first computer chip recall, taking a four hundred seventy-five million dollar charge.",
+        "value": "475",
+        "prefix": "$",
+        "suffix": "M",
+        "label": "Pretax replacement write-off"
+      },
+      {
+        "type": "lesson",
+        "narration": "Hardware cannot be hotfixed. Always verify logic formally before committing your design to silicon.",
+        "text": "**Formally verify** logic before etching silicon",
+        "visual": "A futuristic semiconductor wafer glowing with intricate mathematical verification grids"
+      }
+    ]
+  },
+  "pillar": "bug",
+  "source_id": "bug:Pentium FDIV bug",
+  "source_url": "https://en.wikipedia.org/wiki/Pentium_FDIV_bug",
+  "source_title": "Pentium FDIV bug",
+  "grounded": true,
+  "formats": [
+    "reel"
+  ]
+}

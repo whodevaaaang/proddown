@@ -114,5 +114,18 @@
     "errors": [
       "Instagram reel: POST /media failed (400): {'error': {'message': 'Invalid OAuth 2.0 Access Token', 'type': 'IGApiException', 'code': 190, 'error_data': {}, 'fbtrace_id': 'ApH6upb7tDWXPRie5Y9WkEC'}}"
     ]
+  },
+  {
+    "date": "2026-12-26",
+    "pillar": "bug",
+    "source_id": "bug:Pentium FDIV bug",
+    "topic": "Intel Pentium FDIV bug 1994",
+    "formats": [
+      "reel"
+    ],
+    "folder": "posts/2026-12-26-bug-intel-pentium-fdiv-bug-1994",
+    "issue": "",
+    "published": false,
+    "results": {}
   }
 ]

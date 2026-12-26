@@ -1,0 +1,11 @@
+In 1994, Intel tried to speed up floating-point division on the new Pentium processor. But during fabrication, five lookup table entries were lost. Five physical cells were etched as zeroes instead of positive two.
+
+Mathematician Thomas Nicely noticed inconsistencies while calculating prime numbers. Dividing 4,195,835 by 3,145,727 hit those empty cells, returning inaccurate results. When Intel initially downplayed the flaw, the backlash was instantaneous. IBM paused PC shipments, and consumer trust collapsed.
+
+Intel was forced to issue the first full computer chip recall in history, taking a massive $475 million pretax charge (~₹3,900 crore). Hardware mein koi rollback button nahi hota.
+
+If you found a bug that only hit 1 in 9 billion random calculations, would you recall the hardware?
+
+Source: https://en.wikipedia.org/wiki/Pentium_FDIV_bug
+
+#softwareengineering #intel #pentium #hardwarebug #systemdesign #computerscience #techhistory #semiconductor #debugging #codinglife #devcommunity #techfacts

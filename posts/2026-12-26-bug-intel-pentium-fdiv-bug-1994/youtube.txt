@@ -1,0 +1,12 @@
+TITLE:
+The 5-Number Mistake That Cost Intel $475M #Shorts
+
+DESCRIPTION:
+In 1994, five missing values in a lookup table caused the famous Pentium FDIV bug. Discover how a tiny math error forced Intel into history's first computer chip recall, costing $475 million.
+
+Source: https://en.wikipedia.org/wiki/Pentium_FDIV_bug
+
+#softwareengineering #intel #pentium #hardwarebug #systemdesign #computerscience #techhistory #semiconductor #Shorts
+
+TAGS:
+intel, pentium, fdiv bug, computer hardware, software engineering, tech history, debugging, microprocessors
